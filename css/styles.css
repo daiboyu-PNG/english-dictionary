@@ -428,6 +428,27 @@ a:hover { text-decoration: underline; }
 .def-example::before { content: "“"; }
 .def-example::after { content: "”"; }
 
+/* 缩写词：其他含义折叠 */
+.more-defs { margin-top: 10px; }
+.more-defs > summary {
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent);
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+}
+.more-defs > summary::-webkit-details-marker { display: none; }
+.more-defs > summary::before { content: "+"; font-weight: 700; }
+.more-defs[open] > summary::before { content: "–"; }
+.more-defs[open] > summary { margin-bottom: 10px; }
+.more-defs .def-list { margin-top: 0; }
+
 .rel-block { margin-top: 16px; }
 .rel-title {
   font-size: 13px; font-weight: 700; letter-spacing: 0.04em;

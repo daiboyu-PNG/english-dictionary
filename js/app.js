@@ -22,7 +22,7 @@
 
   /* ---------- 内置高频词（仅当在线建议不可用时兜底） ---------- */
   const COMMON_WORDS = (
-    `a ability able about above accept according account achieve across act action active actual add address administration admit adult advance advantage advice afford after again against age agency agent agree aid aim air all allow almost alone along already also although always amazing among amount an analysis and animal another answer any anyone anything appear apply approach appropriate area argue argument arm army around arrange art article as ask at attack attempt attend attention attract audience author available avoid award aware away back bad bag balance ball band bank bar base basic battle be beach bear beat beautiful because become bed before begin behavior behind believe benefit best better between beyond big bill bird birth bit black blood blue board boat body book born both bottle box boy brain branch brand bread break bridge brief bright bring broad broken brother brown build building business but buy by call calm camera camp can cancel cancer candidate capital car card care career carry case cash cat catch cause cell central century certain chain chair challenge chance change channel character charge chart cheap check cheese child choice choose church circle city class clean clear climb clock close clothes cloud club clue coach coast coffee cold collect college color come comfort common company compare complete computer concern condition conference consider contain content context control cook cool copy corner cost could count country couple course court cover create credit crime crisis criteria crop cross crowd cry culture cup current customer cut cycle daily damage dance danger dark data date daughter day dead deal debate debt decade decide decision deep degree demand demo describe design desire desk detail determine develop development difference difficult dinner direction discover discussion disease distance do doctor dog dollar door double doubt down draw dream dress drink drive drop dry due during each early earn earth east easy eat economy edge education effect effort eight either election electric element else email emerge emotion employ empty enable encounter end energy engage engine enjoy enough ensure enter entire environment especially establish even evening event ever every everyone everything evidence exactly example excellent exchange exist expect experience experiment expert explain explore export expose express extend extra eye face fact factor factory fail fair fall family famous fan far farm fast fat father fault favorite fear feature federal fee feed feel female few field fight figure fill film final financial find fine finger finish fire firm first fish fit five fix flag flight floor flower fly focus follow food foot for force foreign forest forget form former forward four frame free fresh friend from front fruit fuel full fun function fund future game garden gas gate gather general generation get girl give glass global go goal god gold good government grab grade grand grant great green ground group grow growth guess guide gun guy hair half hall hand handle hang happen happy hard hat have he head health hear heart heavy help her here hero hide high hill him his history hit hold hole home hope horse hospital host hot hotel hour house how however huge human hundred hungry hunt hurry hurt husband ice idea identify if ignore image imagine impact implement imply import important improve in include income increase indeed independent index indicate individual industry influence information initial initiative injury inside insist install instance instead institution interest interesting international internet interview into introduce investment involve issue it item its itself job join journey joy judge jump junior just keep key kid kill kind king kitchen knee know knowledge lab labor lack lady lake land language large last late later laugh law lawyer lay lead leader leaf learn least leave left leg legal length less let letter level life light like line link list listen little live local long look loose lose loss lot loud love low machine magazine main maintain major make manage management manager many map march mark market marriage mass match material math matter may maybe me mean measure media medical meet meeting member memory mental mention menu mere message method middle might military million mind mine minute miss mission mistake mix model modern moment money monitor month moon more morning most mother motion motivate mountain mouth move movement movie much music must my myself name nation natural nature near necessary need network never new news next nice night no nobody nod noise none normal north not note nothing notice now n't number nurse object objective observe obtain obvious occur ocean offer office officer often oil old on once one only open operation opportunity option or orange order organization other our out outside over own owner page pain paint pair paper parent park part particular partner party pass past path patient pattern pay peace people per perform perhaps period person personal personality perspective phase phone photo physical pick picture piece place plan plant play please plenty plus point police policy political poor popular population position positive possible potential power practice prefer prepare present president press pressure pretty prevent price pride print private probably problem process produce product profession professor profile program project promise promote proof proper protect prove provide public pull purpose push put quality question quick quiet quite race radio rain range rate rather reach react read ready real reality realize really reason receive recent recognize record red reduce refer reflect reform refuse regard region relate relationship remain remember remove report represent research resource respond response rest result return reveal review revolution rich ride right ring rise risk river road rock role roll romantic roof room root rope rose rough round route row rule run safe safety said same sample sand save say scale scene schedule school science score screen sea search season seat second secret section security see seed seek seem select sell send senior sense sentence series serious serve service set settle seven several shade shake share she sheet shelf shell shift shine ship shirt shock shoe shoot shop short should shoulder show side sign significant silence similar simple since sing single sister sit site situation size skill skin sky sleep slide slow small smart smile smoke smooth snow so social society soldier solid solution some someone something sometimes son song soon sort sound source south space speak special specific speech speed spell spend spirit sport spot spread spring staff stage stand standard star start state statement station stay step still stock stop store storm story straight strange street strength stress stretch strike strong structure struggle student study stuff style subject success such sudden suffer suggest summer sun support sure surface surprise survey survive suspect sustain swallow swamp swear sweep sweet swim swing switch symbol system table take talk tall tank tap tape target task taste tax tea teach team technology teen telephone television tell temperature ten tend term test text than thank that the their them themselves then theory there these they thick thing think third this those though thought thousand threat three through throw thus time tiny tip tired title today together tomorrow tone tongue tonight too tool top total touch tough tour toward town trade traditional traffic train transfer travel treat treatment tree trend trial trip trouble truck true trust truth try turn twelve twenty twice two type typical under understand union unique unit until up upon upper upset urban us use used useful user usual utility vacation valley value variety various vast vehicle version very victim video view village violence visit visual vital voice volume vote wait walk wall want war warm warn wash waste watch water wave way we weak wealth weapon wear weather web wedding week weight welcome well west western what wheat wheel when where whether which while whisper white who whole whom whose why wide wife wild will win wind window wine wing winter wire wish with within without woman wonder wood wool word work world worry worth would wound write wrong yard year yellow yes yet you young your yours yourself youth zone`
+    `a ability able about above accept according account achieve across act action active actual add address administration admit adult advance advantage advice afford after again against age agency agent agree aid aim air all allow almost alone along already also although always amazing among amount an analysis and animal another answer any anyone anything appear apply approach appropriate area argue argument arm army around arrange art article as ask at attack attempt attend attention attract audience author available avoid award aware away back bad bag balance ball band bank bar base basic battle be beach bear beat beautiful because become bed before begin behavior behind believe benefit best better between beyond big bill bird birth bit black blood blue board boat body book born both bottle box boy brain branch brand bread break bridge brief bright bring broad broken brother brown build building business but buy by call calm camera camp can cancel cancer candidate capital car card care career carry case cash cat catch cause cell central century certain chain chair challenge chance change channel character charge chart cheap check cheese child choice choose church circle city class clean clear climb clock close clothes cloud club clue coach coast coffee cold collect college color come comfort common company compare complete computer concern condition conference consider contain content context control cook cool copy corner cost could count country couple course court cover create credit crime crisis criteria crop cross crowd cry culture cup current customer cut cycle daily damage dance danger dark data date daughter day dead deal debate debt decade decide decision deep degree demand demo describe design desire desk detail determine develop development difference difficult dinner direction discover discussion disease distance do doctor dog dollar door double doubt down draw dream dress drink drive drop dry due during each early earn earth east easy eat economy edge education effect effort eight either election electric element else email emerge emotion employ empty enable encounter end energy engage engine enjoy enough ensure enter entire environment especially establish even evening event ever every everyone everything evidence exactly example excellent exchange exist expect experience experiment expert explain explore export expose express extend extra eye face fact factor factory fail fair fall family famous fan far farm fast fat father fault favorite fear feature federal fee feed feel female few field fight figure fill film final financial find fine finger finish fire firm first fish fit five fix flag flight floor flower fly focus follow food foot for force foreign forest forget form former forward four frame free fresh friend from front fruit fuel full fun function fund future game garden gas gate gather general generation get girl give glass global go goal god gold good government grab grade grand grant great green ground group grow growth guess guide gun guy hair half hall hand handle hang happen happy hard hat have he head health hear heart heavy help her here hero hide high hill him his history hit hold hole home hope horse hospital host hot hotel hour house how however huge human hundred hungry hunt hurry hurt husband ice idea identify if ignore image imagine impact implement imply import important improve in include income increase indeed independent index indicate individual industry influence information initial initiative injury inside insist install instance instead institution interest interesting international internet interview into introduce investment involve issue it item its itself job join journey joy judge jump junior just keep key kid kill kind king kitchen knee know knowledge lab labor lack lady lake land language large last late later laugh law lawyer lay lead leader leaf learn least leave left leg legal length less let letter level life light like line link list listen little live local long look loose lose loss lot loud love low machine magazine main maintain major make manage management manager many map march mark market marriage mass match material math matter may maybe me mean measure media medical meet meeting member memory mental mention menu mere message method middle might military million mind mine minute miss mission mistake mix model modern moment money monitor month moon more morning most mother motion motivate mountain mouth move movement movie much music must my myself name nation natural nature near necessary need network never new news next nice night no nobody nod noise none normal north not note nothing notice now n't number nurse object objective observe obtain obvious occur ocean offer office officer often oil old on once one only open operation opportunity option or orange order organization other our out outside over own owner page pain paint pair paper parent park part particular partner party pass past path patient pattern pay peace people per perform perhaps period person personal personality perspective phase phone photo physical pick picture piece place plan plant play please plenty plus point police policy political poor popular population position positive possible potential power practice prefer prepare present president press pressure pretty prevent price pride print private probably problem process produce product profession professor profile program project promise promote proof proper protect prove provide public pull purpose push put quality question quick quiet quite race radio rain range rate rather reach react read ready real reality realize really reason receive recent recognize record red reduce refer reflect reform refuse regard region relate relationship remain remember remove report represent research resource respond response rest result return reveal review revolution rich ride right ring rise risk river road rock role roll romantic roof room root rope rose rough round route row rule run safe safety said same sample sand save say scale scene schedule school science score screen sea search season seat second secret section security see seed seek seem select sell send senior sense sentence series serious serve service set settle seven several shade shake share she sheet shelf shell shift shine ship shirt shock shoe shoot shop short should shoulder show side sign significant silence similar simple since sing single sister sit site situation size skill skin sky sleep slide slow small smart smile smoke smooth snow so social society soldier solid solution some someone something sometimes son song soon sort sound source south space speak special specific speech speed spell spend spirit sport spot spread spring staff stage stand standard star start state statement station stay step still stock stop store storm story straight strange street strength stress stretch strike strong structure struggle student study stuff style subject success such sudden suffer suggest summer sun support sure surface surprise survey survive suspect sustain swallow swamp swear sweep sweet swim swing switch symbol system table take talk tall tank tap tape target task taste tax tea teach team technology teen telephone television tell temperature ten tend term test text than thank that. their them themselves then theory there these they thick thing think third this those though thought thousand threat three through throw thus time tiny tip tired title today together tomorrow tone tongue tonight too tool top total touch tough tour toward town trade traditional traffic train transfer travel treat treatment tree trend trial trip trouble truck true trust truth try turn twelve twenty twice two type typical under understand union unique unit until up upon upper upset urban us use used useful user usual utility vacation valley value variety various vast vehicle version very victim video view village violence visit visual vital voice volume vote wait walk wall want war warm warn wash waste watch water wave way we weak wealth weapon wear weather web wedding week weight welcome well west western what wheat wheel when where whether which while whisper white who whole whom whose why wide wife wild will win wind window wine wing winter wire wish with within without woman wonder wood wool word work world worry worth would wound write wrong yard year yellow yes yet you young your yours yourself youth zone`
   ).split(/\s+/).filter(Boolean);
 
   /* ---------- 国际化 ---------- */
@@ -54,6 +54,7 @@
       synonyms: '同义词',
       antonyms: '反义词',
       related: '相关 / 近义词',
+      moreDefs: '其他 {n} 个含义',
       relatedEmpty: '暂无相关词。',
       suggestionsEmpty: '没有匹配的建议',
       footerText: '数据来自 Wiktionary 等开源词典 · 仅供学习参考',
@@ -103,6 +104,7 @@
       synonyms: 'Synonyms',
       antonyms: 'Antonyms',
       related: 'Related words',
+      moreDefs: '{n} other meanings',
       relatedEmpty: 'No related words.',
       suggestionsEmpty: 'No matching suggestions',
       footerText: 'Data from Wiktionary and other open dictionaries · For learning reference only',
@@ -298,6 +300,74 @@
     return out;
   }
 
+  /* 词性常用度权重：专有名词与最常见词性排前面，冷门词性靠后 */
+  const POS_RANK = {
+    'proper noun': 0, 'noun': 1, 'adjective': 2, 'verb': 3, 'adverb': 4,
+    'pronoun': 5, 'preposition': 6, 'conjunction': 7, 'interjection': 8,
+    'numeral': 9, 'article': 10, 'determiner': 11, 'abbreviation': 0
+  };
+  function posRank(pos) {
+    const p = (pos || '').toLowerCase();
+    if (POS_RANK[p] !== undefined) return POS_RANK[p];
+    if (p.includes('proper')) return 0;
+    return 20;
+  }
+
+  /* 判断是否为全大写缩写（如 PRC, USA, NATO） */
+  function isAcronym(word) {
+    return /^[A-Z]{2,}(\.[A-Z])*\.?$/.test(word || '');
+  }
+
+  /* 义项内：国家/地名/专名类释义优先；生僻组合义项靠后 */
+  const GEO_KEYWORDS = ['country', 'republic', 'kingdom', 'state of', 'nation', 'capital', 'city', 'river', 'mountain', 'official name', 'east asia', 'continent'];
+  const ODD_PATTERNS = [/\(in combination\)/i, /slaphappy|trigger-happy/i, /compound/i, /derogatory/i, /archaic/i, /obsolete/i, /slang/i];
+  function senseScore(def) {
+    const d = (def || '').toLowerCase();
+    let s = 0;
+    GEO_KEYWORDS.forEach(k => { if (d.includes(k)) s += 2; });
+    ODD_PATTERNS.forEach(p => { if (p.test(def || '')) s -= 1; });
+    return -s;
+  }
+
+  /* 合并两个归一化结果：义项按词性优先级合并去重，保留更丰富的释义 */
+  function mergeDatasets(a, b) {
+    if (!a) return b;
+    if (!b) return a;
+    const byPos = new Map();
+    const pushMeaning = (m) => {
+      const key = (m.pos || '').toLowerCase();
+      if (!byPos.has(key)) byPos.set(key, { pos: m.pos, definitions: [] });
+      const slot = byPos.get(key);
+      const seen = new Set(slot.definitions.map(d => d.definition));
+      m.definitions.forEach(d => {
+        if (d.definition && !seen.has(d.definition)) { slot.definitions.push(d); seen.add(d.definition); }
+      });
+    };
+    a.meanings.forEach(pushMeaning);
+    b.meanings.forEach(pushMeaning);
+    const meanings = [...byPos.values()]
+      .map(m => ({
+        pos: m.pos,
+        definitions: m.definitions
+          .slice()
+          .sort((x, y) => senseScore(x.definition) - senseScore(y.definition))
+      }))
+      .filter(m => m.definitions.length)
+      .sort((x, y) => posRank(x.pos) - posRank(y.pos));
+    const syn = [...new Set([...(a.synonyms || []), ...(b.synonyms || [])])];
+    const ant = [...new Set([...(a.antonyms || []), ...(b.antonyms || [])])];
+    const sources = [...new Set([a.source, b.source].filter(Boolean))];
+    return {
+      word: a.word || b.word,
+      phonetics: a.phonetics.length ? a.phonetics : b.phonetics,
+      origin: a.origin || b.origin,
+      meanings,
+      synonyms: syn,
+      antonyms: ant,
+      source: sources.join(' + ')
+    };
+  }
+
   function normalizeFreeDictionary(data) {
     const entry = Array.isArray(data) ? data[0] : data;
     if (!entry) return null;
@@ -369,29 +439,41 @@
     };
   }
 
-  async function fetchDictionary(word) {
-    const w = encodeURIComponent(word.trim().toLowerCase());
-    // 主源
+  async function fetchFreeDictionary(word) {
     try {
-      const res = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${w}`);
+      const res = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
       if (res.ok) {
         const data = await res.json();
-        const norm = normalizeFreeDictionary(data);
-        if (norm && norm.meanings.length) return norm;
+        return normalizeFreeDictionary(data);
       }
     } catch (e) { /* 落到备用源 */ }
+    return null;
+  }
 
-    // 备用源
+  async function fetchOpenDictionary(word) {
     try {
-      const res = await fetchWithTimeout(`https://api.opendictionary.dev/api/v3/entries/en/${w}`);
+      const res = await fetchWithTimeout(`https://api.opendictionary.dev/api/v3/entries/en/${encodeURIComponent(word)}`);
       if (res.ok) {
         const data = await res.json();
-        const norm = normalizeOpenDictionary(data);
-        if (norm && norm.meanings.length) return norm;
+        return normalizeOpenDictionary(data);
       }
-    } catch (e) { /* 失败 */ }
-
+    } catch (e) { /* 忽略 */ }
     return null;
+  }
+
+  async function fetchDictionary(word) {
+    const trimmed = word.trim();
+    const lower = trimmed.toLowerCase();
+    // 先按原大小写（保留专名/缩写），再回退小写
+    const queries = trimmed === lower ? [trimmed] : [trimmed, lower];
+    let merged = null;
+
+    for (const q of queries) {
+      const [free, open] = await Promise.all([fetchFreeDictionary(q), fetchOpenDictionary(q)]);
+      merged = mergeDatasets(merged, free);
+      merged = mergeDatasets(merged, open);
+    }
+    return (merged && merged.meanings.length) ? merged : null;
   }
 
   async function fetchRelated(word) {
@@ -449,14 +531,13 @@
         <p>${escapeHtml(data.origin)}</p>
       </details>` : '';
 
-    const meaningsHtml = data.meanings.map(m => `
-      <article class="meaning">
-        <div class="pos-head">
-          <span class="pos">${escapeHtml(m.pos)}</span>
-          <span class="pos-count">${m.definitions.length}</span>
-        </div>
-        <ol class="def-list">
-          ${m.definitions.map(d => `
+    const meaningsHtml = data.meanings.map(m => {
+      const defs = m.definitions;
+      // 义项较多时：首条展开，其余折叠（缩写词与普通词统一处理）
+      const FOLD_AFTER = 1;
+      const primary = defs.slice(0, FOLD_AFTER);
+      const extra = defs.slice(FOLD_AFTER);
+      const renderDef = (d) => `
             <li class="def-item">
               <div class="def-text">${escapeHtml(d.definition)}</div>
               ${d.example ? `<div class="def-example">${escapeHtml(d.example)}</div>` : ''}
@@ -465,9 +546,22 @@
                   ${d.synonyms && d.synonyms.length ? `<p class="rel-title">${escapeHtml(t('synonyms'))}</p>${chipList(d.synonyms, 'syn')}` : ''}
                   ${d.antonyms && d.antonyms.length ? `<p class="rel-title" style="margin-top:12px">${escapeHtml(t('antonyms'))}</p>${chipList(d.antonyms, 'ant')}` : ''}
                 </div>` : ''}
-            </li>`).join('')}
-        </ol>
-      </article>`).join('');
+            </li>`;
+      const extraHtml = extra.length ? `
+        <details class="more-defs">
+          <summary>${escapeHtml(t('moreDefs').replace('{n}', extra.length))}</summary>
+          <ol class="def-list">${extra.map(renderDef).join('')}</ol>
+        </details>` : '';
+      return `
+      <article class="meaning">
+        <div class="pos-head">
+          <span class="pos">${escapeHtml(m.pos)}</span>
+          <span class="pos-count">${defs.length}</span>
+        </div>
+        <ol class="def-list">${primary.map(renderDef).join('')}</ol>
+        ${extraHtml}
+      </article>`;
+    }).join('');
 
     const topSyn = data.synonyms || [];
     const topAnt = data.antonyms || [];
