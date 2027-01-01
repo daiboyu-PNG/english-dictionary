@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Lexi · 英语词典 / English Dictionary</title>
+  <meta name="description" content="简洁苹果风的在线英语词典：音标、释义、例句、同义词、反义词与相似词建议，支持中英文界面切换，可部署到 GitHub Pages。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230071e3'/%3E%3Ctext x='32' y='44' font-family='-apple-system,Segoe UI,Arial' font-size='36' font-weight='700' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- ===== 顶部导航 ===== -->
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#" id="brandLink" aria-label="Lexi home">
+        <span class="brand-mark">A</span>
+        <span class="brand-name">Lexi</span>
+      </a>
+      <div class="nav-actions">
+        <div class="segmented" role="group" aria-label="Language">
+          <button type="button" class="seg-btn" data-lang="zh" id="langZh">中文</button>
+          <button type="button" class="seg-btn" data-lang="en" id="langEn">EN</button>
+        </div>
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5 5l1.6 1.6M17.4 17.4 19 19M19 5l-1.6 1.6M6.6 17.4 5 19"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="aboutBtn" aria-label="About" title="About">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.6" r="0.6" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ===== 搜索区 ===== -->
+    <section class="hero" id="hero">
+      <h1 class="hero-title" id="heroTitle">查一个英语单词</h1>
+      <p class="hero-sub" id="heroSub">音标、释义、例句、同义词与相似词，一目了然。</p>
+
+      <div class="search-wrap">
+        <div class="search-box" id="searchBox">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+          <input
+            id="searchInput"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="输入单词，例如 serendipity"
+            aria-label="Search word"
+            aria-controls="suggestions"
+            aria-autocomplete="list"
+          />
+          <button type="button" class="clear-btn" id="clearBtn" aria-label="Clear" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <ul class="suggestions" id="suggestions" role="listbox" hidden></ul>
+      </div>
+
+      <div class="history" id="historyWrap" hidden>
+        <span class="history-label" id="historyLabel">最近搜索</span>
+        <div class="chips" id="historyChips"></div>
+        <button type="button" class="history-clear" id="clearHistoryBtn">清空</button>
+      </div>
+    </section>
+
+    <!-- ===== 结果区 ===== -->
+    <section class="result" id="result" hidden aria-live="polite"></section>
+
+    <!-- ===== 初始空状态 ===== -->
+    <section class="empty" id="emptyState">
+      <div class="empty-card">
+        <div class="empty-glyph">Aa</div>
+        <h2 id="emptyTitle">开始你的单词探索</h2>
+        <p id="emptyText">在上方输入英文单词，搜索框会实时给出拼写与相似词建议。</p>
+        <div class="quick-chips" id="quickChips"></div>
+      </div>
+    </section>
+
+    <!-- ===== 加载 / 错误 ===== -->
+    <section class="status" id="status" hidden></section>
+  </main>
+
+  <footer class="footer">
+    <p id="footerText">数据来自 Wiktionary 等开源词典 · 仅供学习参考</p>
+    <p class="footer-links">
+      <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener">Free Dictionary API</a>
+      <span>·</span>
+      <a href="https://www.datamuse.com/api/" target="_blank" rel="noopener">Datamuse</a>
+      <span>·</span>
+      <a href="#" id="footerAbout">关于与数据说明</a>
+    </p>
+  </footer>
+
+  <!-- ===== 关于弹窗 ===== -->
+  <dialog class="modal" id="aboutDialog">
+    <div class="modal-card">
+      <button class="modal-close" id="aboutClose" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <h2 id="aboutTitle">关于 Lexi</h2>
+      <div class="modal-body" id="aboutBody"></div>
+    </div>
+  </dialog>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
