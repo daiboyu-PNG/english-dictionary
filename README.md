@@ -79,6 +79,7 @@ git push -u origin main
 | --- | --- | --- |
 | 单词释义 / 音标 / 发音 / 例句 / 同义反义词 | [Free Dictionary API](https://dictionaryapi.dev/) | 免费、无需密钥、支持 CORS，数据源自 Wiktionary |
 | 备用释义源（与主源合并互补） | [Open Dictionary API](https://api.opendictionary.dev/) | 约 136 万词条，含词源、发音、变体等；两源结果合并去重 |
+| 发音兜底（主音频不可用时） | 有道词典发音 `dictvoice` | 主源音频跳转的 Wikimedia 在部分网络下不可达，此时自动改用有道 mp3，再不行用浏览器语音合成兜底 |
 | 输入建议 / 拼写纠错 / 相关词 | [Datamuse](https://www.datamuse.com/api/) | 免费、无需密钥；2027 年起可能要求 API Key（见下） |
 | 中文翻译（按需） | [MyMemory](https://mymemory.translated.net/) | 匿名额度有限，失败会优雅提示，不影响英文释义 |
 
