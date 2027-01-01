@@ -352,6 +352,12 @@ a:hover { text-decoration: underline; }
 .phonetics { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; }
 .phonetic { color: var(--text-2); font-size: 16px; display: inline-flex; align-items: center; gap: 6px; }
 .phonetic audio { height: 30px; }
+.speak-fail {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 12.5px;
+  color: var(--danger);
+}
 .word-origin {
   margin-top: 16px; padding-top: 16px;
   border-top: 1px solid var(--card-border);
