@@ -652,21 +652,46 @@
 
   async function playAudio(url, word, btn) {
     const speakWord = (word || '').trim();
-    // 1) 主源（Free Dictionary / Open Dictionary 自带音频）
-    if (url) {
-      const ok = await playMp3(url);
-      if (ok) return;
+    // 点击即给出“播放中”提示，避免看起来卡住
+    const note = showSpeakPending(btn);
+    const done = () => { if (note) note.remove(); };
+    try {
+      // 1) 主源（Free Dictionary / Open Dictionary 自带音频）
+      if (url) {
+        const ok = await playMp3(url);
+        if (ok) return;
+      }
+      // 2) 降级：有道发音 mp3（美式 type=2）
+      if (speakWord) {
+        const youdao = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(speakWord)}&type=2`;
+        const ok = await playMp3(youdao);
+        if (ok) return;
+        // 3) 再降级：浏览器语音合成
+        if (speakTts(speakWord)) return;
+      }
+      // 全部失败：给可见提示
+      done();
+      flashSpeakFail(btn);
+    } catch {
+      done();
+      flashSpeakFail(btn);
     }
-    // 2) 降级：有道发音 mp3（美式 type=2）
-    if (speakWord) {
-      const youdao = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(speakWord)}&type=2`;
-      const ok = await playMp3(youdao);
-      if (ok) return;
-      // 3) 再降级：浏览器语音合成
-      if (speakTts(speakWord)) return;
-    }
-    // 全部失败：给可见提示
-    flashSpeakFail(btn);
+  }
+
+  /* 点击后即时显示“播放中…”提示，返回提示节点 */
+  function showSpeakPending(btn) {
+    if (!btn || !btn.parentNode) return null;
+    const note = document.createElement('span');
+    note.className = 'speak-pending';
+    note.textContent = t('speaking');
+    btn.parentNode.appendChild(note);
+    btn.classList.add('is-speaking');
+    const stop = () => {
+      note.remove();
+      btn.classList.remove('is-speaking');
+    };
+    setTimeout(stop, 6000);
+    return { remove: stop };
   }
 
   function flashSpeakFail(btn) {
@@ -675,6 +700,7 @@
     note.textContent = t('speakFail');
     if (btn && btn.parentNode) {
       btn.parentNode.appendChild(note);
+      btn.classList.remove('is-speaking');
       setTimeout(() => note.remove(), 2600);
     } else {
       const box = $('#translationBox');
