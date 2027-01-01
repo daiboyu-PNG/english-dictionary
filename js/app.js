@@ -57,6 +57,8 @@
       moreDefs: '其他 {n} 个含义',
       relatedEmpty: '暂无相关词。',
       suggestionsEmpty: '没有匹配的建议',
+      speakFail: '发音暂时不可用，请稍后再试',
+      speaking: '播放发音…',
       footerText: '数据来自 Wiktionary 等开源词典 · 仅供学习参考',
       aboutLink: '关于与数据说明',
       aboutTitle: '关于 Lexi 与数据说明',
@@ -107,6 +109,8 @@
       moreDefs: '{n} other meanings',
       relatedEmpty: 'No related words.',
       suggestionsEmpty: 'No matching suggestions',
+      speakFail: 'Pronunciation unavailable right now',
+      speaking: 'Playing…',
       footerText: 'Data from Wiktionary and other open dictionaries · For learning reference only',
       aboutLink: 'About & data',
       aboutTitle: 'About Lexi & data sources',
@@ -596,7 +600,7 @@
 
     // 发音
     $$('[data-audio]', els.result).forEach(btn => {
-      btn.addEventListener('click', () => playAudio(btn.dataset.audio));
+      btn.addEventListener('click', () => playAudio(btn.dataset.audio, data.word || word, btn));
     });
     // 翻译
     $('#translateBtn').addEventListener('click', () => doTranslate(word, data));
@@ -618,12 +622,64 @@
     });
   }
 
-  function playAudio(url) {
-    if (!url) return;
+  /* 播放单个 mp3，resolve(true) 成功播放，resolve(false) 失败 */
+  function playMp3(url) {
+    return new Promise((resolve) => {
+      const a = new Audio();
+      let settled = false;
+      const done = (ok) => { if (!settled) { settled = true; resolve(ok); } };
+      a.addEventListener('playing', () => done(true));
+      a.addEventListener('canplay', () => done(true));
+      a.addEventListener('error', () => done(false));
+      a.src = url;
+      a.play().catch(() => done(false));
+      setTimeout(() => done(false), 6000);
+    });
+  }
+
+  /* 浏览器内置语音合成（最后兜底） */
+  function speakTts(text) {
     try {
-      const a = new Audio(url);
-      a.play().catch(() => {});
-    } catch { /* ignore */ }
+      if (!('speechSynthesis' in window)) return false;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+      return true;
+    } catch { return false; }
+  }
+
+  async function playAudio(url, word, btn) {
+    const speakWord = (word || '').trim();
+    // 1) 主源（Free Dictionary / Open Dictionary 自带音频）
+    if (url) {
+      const ok = await playMp3(url);
+      if (ok) return;
+    }
+    // 2) 降级：有道发音 mp3（美式 type=2）
+    if (speakWord) {
+      const youdao = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(speakWord)}&type=2`;
+      const ok = await playMp3(youdao);
+      if (ok) return;
+      // 3) 再降级：浏览器语音合成
+      if (speakTts(speakWord)) return;
+    }
+    // 全部失败：给可见提示
+    flashSpeakFail(btn);
+  }
+
+  function flashSpeakFail(btn) {
+    const note = document.createElement('span');
+    note.className = 'speak-fail';
+    note.textContent = t('speakFail');
+    if (btn && btn.parentNode) {
+      btn.parentNode.appendChild(note);
+      setTimeout(() => note.remove(), 2600);
+    } else {
+      const box = $('#translationBox');
+      if (box) { box.hidden = false; box.innerHTML = `<span style="color:var(--danger)">${escapeHtml(t('speakFail'))}</span>`; }
+    }
   }
 
   async function doTranslate(word, data) {
