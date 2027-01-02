@@ -1,31 +1,441 @@
 /* ============================================================
-   Lexi · English Dictionary
-   纯前端：Free Dictionary API（主）+ Open Dictionary（备）
-   建议：Datamuse /sug（拼写纠错 + 前缀），本地高频词兜底
-   翻译：MyMemory（按需，失败优雅降级）
+   Lexi · English Dictionary（主逻辑 / 编排）
+   视图层 js/view.js，数据层 js/data.js，文案 js/i18n.js，兜底词表 js/words.js
    账号与生词本：纯前端 localStorage，按账号隔离（仅本机保存）
    ============================================================ */
 (function () {
   'use strict';
 
-  /* ---------- 工具 ---------- */
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
   const escapeHtml = (s) =>
     String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  const normalizeUrl = (u) => (!u ? '' : u.startsWith('//') ? 'https:' + u : u);
   const debounce = (fn, wait) => {
     let t;
     return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), wait); };
   };
   const nowIso = () => new Date().toISOString();
 
-  /* ---------- 内置高频词（仅当在线建议不可用时兜底） ---------- */
-  const COMMON_WORDS = (
-    `a ability able about above accept according account achieve across act action active actual add address administration admit adult advance advantage advice afford after again against age agency agent agree aid aim air all allow almost alone along already also although always amazing among amount an analysis and animal another answer any anyone anything appear apply approach appropriate area argue argument arm army around arrange art article as ask at attack attempt attend attention attract audience author available avoid award aware away back bad bag balance ball band bank bar base basic battle be beach bear beat beautiful because become bed before begin behavior behind believe benefit best better between beyond big bill bird birth bit black blood blue board boat body book born both bottle box boy brain branch brand bread break bridge brief bright bring broad broken brother brown build building business but buy by call calm camera camp can cancel cancer candidate capital car card care career carry case cash cat catch cause cell central century certain chain chair challenge chance change channel character charge chart cheap check cheese child choice choose church circle city class clean clear climb clock close clothes cloud club clue coach coast coffee cold collect college color come comfort common company compare complete computer concern condition conference consider contain content context control cook cool copy corner cost could count country couple course court cover create credit crime crisis criteria crop cross crowd cry culture cup current customer cut cycle daily damage dance danger dark data date daughter day dead deal debate debt decade decide decision deep degree demand demo describe design desire desk detail determine develop development difference difficult dinner direction discover discussion disease distance do doctor dog dollar door double doubt down draw dream dress drink drive drop dry due during each early earn earth east easy eat economy edge education effect effort eight either election electric element else email emerge emotion employ empty enable encounter end energy engage engine enjoy enough ensure enter entire environment especially establish even evening event ever every everyone everything evidence exactly example excellent exchange exist expect experience experiment expert explain explore export expose express extend extra eye face fact factory fail fair fall family famous fan far farm fast fat father fault favorite fear feature federal fee feed feel female few field fight figure fill film final financial find fine finger finish fire firm first fish fit five fix flag flight floor flower fly focus follow food foot for force foreign forest forget form former forward four frame free fresh friend from front fruit fuel full fun function fund future game garden gas gate gather general generation get girl give glass global go goal god good government grab grade grand grant great green ground group grow growth guess guide gun guy hair half hall hand handle hang happen happy hard hat have he head health hear heart heavy help her here hero hide high hill him his history hit hold hole home hope horse hospital host hot hotel hour house how however huge human hundred hungry hunt hurry hurt husband ice idea identify if ignore image imagine impact implement imply import important improve in include income increase indeed independent index indicate individual industry influence information initial initiative injury inside insist install instance instead institution interest interesting international internet interview into introduce investment involve issue it item its itself job join journey joy judge jump junior just keep key kid kill kind king kitchen knee know knowledge lab labor lack lady lake land language large last late later laugh law lawyer lay lead leader leaf learn least leave left leg legal length less let letter level life light like line link list listen little live local long look loose lose loss lot loud love low machine magazine main maintain major make manage management manager many map march mark market marriage mass match material math matter may maybe me mean measure media medical meet meeting member memory mental mention menu mere message method middle might military million mind mine minute miss mission mistake mix model modern moment money monitor month moon more morning most mother motion motivate mountain mouth move movement movie much music must my myself name nation natural nature near necessary need network never new news next nice night no nobody nod noise none normal north not note nothing notice now n't number nurse object objective observe obtain obvious occur ocean offer office officer often oil old on once one only open operation opportunity option or orange order organization other our out outside over own owner page pain paint pair paper parent park part particular partner party pass past path patient pattern pay peace people per perform perhaps period person personal personality perspective phase phone photo physical pick picture piece place plan plant play please plenty plus point police policy political poor popular population position positive possible potential power practice prepare present president press pressure pretty prevent price pride print private probably problem process produce product profession professor profile program project promise promote proof proper protect prove provide public pull purpose push put quality question quick quiet quite race radio rain range rate rather reach react read ready real reality realize really reason receive recent recognize record red reduce refer reflect reform refuse regard region relate relationship remain remember remove report represent research resource respond response rest result return reveal review revolution rich ride right ring rise risk river road rock role roll romantic roof room root rope rose rough round route row rule run safe safety said same sample sand save say scale scene schedule school science score screen sea search season seat second secret section security see seed seek seem select sell send senior sense sentence series serious serve service set settle seven several shade shake share she sheet shelf shell shift shine ship shirt shock shoe shoot shop short should shoulder show side sign significant silence similar simple since sing single sister sit site situation size skill skin sky sleep slide slow small smart smile smoke smooth snow so social society soldier solid solution some someone something sometimes son song soon sort sound source south space speak special specific speech speed spell spend spirit sport spot spread spring staff stage stand standard star start state statement station stay step still stock stop store storm story straight strange street strength stress stretch strike strong structure struggle student study stuff style subject success such sudden suffer suggest summer sun support sure surface surprise survey survive suspect sustain swallow swamp swear sweep sweet swim swing switch symbol system table take talk tall tank tap tape target task taste tax tea teach team technology teen telephone television tell temperature ten tend term test text than thank that. their them themselves then theory there these they thick thing think third this those though thought thousand threat three through throw thus time tiny tip tired title today together tomorrow tone tongue tonight too tool top total touch tough tour toward town trade traditional traffic train transfer travel treat treatment tree trend trial trip trouble truck true trust truth try turn twelve twenty twice two type typical under understand union unique unit until up upon upper upset urban us use used useful user usual utility vacation valley value variety various vast vehicle version very victim video view village violence visit visual vital voice volume vote wait walk wall want war warm warn wash waste watch water wave way we weak wealth weapon wear weather web wedding week weight welcome well west western what wheat wheel when where whether which while whisper white who whole whom whose why wide wife wild will win wind window wine wing winter wire wish with within without woman wonder wood wool word work world worry worth would wound write wrong yard year yellow yes yet you young your yours yourself youth zone`
-  ).split(/\s+/).filter(Boolean);
+  const I18N = window.LEXI_I18N;
+  const DATA = window.LEXI_DATA;
+  const VIEW = window.LX_VIEW;
 
-  /* ---------- 国际化 -------- */
-  const I18N = {
+  /* ---------- 状态 ---------- */
+  const store = {
+    get lang() {
+      const saved = localStorage.getItem('lexi.lang');
+      if (saved === 'zh' || saved === 'en') return saved;
+      return (navigator.language || 'en').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+    },
+    set lang(v) { localStorage.setItem('lexi.lang', v); },
+    get theme() { return localStorage.getItem('lexi.theme'); },
+    set theme(v) { localStorage.setItem('lexi.theme', v); },
+    get history() { try { return JSON.parse(localStorage.getItem('lexi.history') || '[]'); } catch { return []; } },
+    set history(v) { localStorage.setItem('lexi.history', JSON.stringify(v.slice(0, 10))); },
+    get accounts() { try { return JSON.parse(localStorage.getItem('lexi.accounts') || '{}'); } catch { return {}; } },
+    set accounts(v) { localStorage.setItem('lexi.accounts', JSON.stringify(v)); },
+    get session() { try { return JSON.parse(localStorage.getItem('lexi.session') || 'null'); } catch { return null; } },
+    set session(v) { localStorage.setItem('lexi.session', JSON.stringify(v)); }
+  };
+
+  const state = {
+    lang: store.lang,
+    currentUser: (store.session && store.session.user) || null,
+    currentWord: '',
+    lastData: null,
+    suggestions: [],
+    activeIndex: -1,
+    reqId: 0,
+    related: [],
+    suppressSuggest: false,
+    authMode: 'login'
+  };
+
+  const t = (key) => (I18N[state.lang] && I18N[state.lang][key]) || key;
+
+  const els = {
+    html: document.documentElement,
+    langZh: $('#langZh'), langEn: $('#langEn'),
+    themeToggle: $('#themeToggle'), aboutBtn: $('#aboutBtn'),
+    hero: $('#hero'),
+    heroTitle: $('#heroTitle'), heroSub: $('#heroSub'),
+    input: $('#searchInput'), clearBtn: $('#clearBtn'),
+    suggestions: $('#suggestions'),
+    historyWrap: $('#historyWrap'), historyLabel: $('#historyLabel'),
+    historyChips: $('#historyChips'), clearHistory: $('#clearHistoryBtn'),
+    result: $('#result'), empty: $('#emptyState'), status: $('#status'),
+    quickChips: $('#quickChips'),
+    footerText: $('#footerText'), footerAbout: $('#footerAbout'),
+    dialog: $('#aboutDialog'), aboutClose: $('#aboutClose'),
+    aboutTitle: $('#aboutTitle'), aboutBody: $('#aboutBody'),
+    brandLink: $('#brandLink'),
+    authBtn: $('#authBtn'), authDialog: $('#authDialog'), authClose: $('#authClose'),
+    authTitle: $('#authTitle'), authTabLogin: $('#authTabLogin'), authTabRegister: $('#authTabRegister'),
+    authForm: $('#authForm'), authUser: $('#authUser'), authPass: $('#authPass'),
+    authError: $('#authError'), authSubmit: $('#authSubmit'), authHint: $('#authHint'),
+    wordbookBtn: $('#wordbookBtn'), wordbookDialog: $('#wordbookDialog'), wordbookClose: $('#wordbookClose'),
+    wordbookTitle: $('#wordbookTitle'), wordbookBody: $('#wordbookBody'), wbExport: $('#wbExport')
+  };
+
+  /* ================= 账号与生词本（本地 localStorage） ================= */
+  async function hashPassword(user, pass) {
+    const data = `${user}::${pass}`;
+    if (window.crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(data));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    let h = 0;
+    for (let i = 0; i < data.length; i++) h = (h * 31 + data.charCodeAt(i)) >>> 0;
+    return 'x' + h.toString(16);
+  }
+
+  function normalizeUser(u) { return String(u || '').trim().toLowerCase(); }
+  function getAccount(user) { return store.accounts[normalizeUser(user)] || null; }
+
+  function myWordbook() {
+    const acc = getAccount(state.currentUser);
+    return acc && Array.isArray(acc.wordbook) ? acc.wordbook : [];
+  }
+  function saveWordbook(list) {
+    const accounts = store.accounts;
+    const acc = accounts[normalizeUser(state.currentUser)];
+    if (!acc) return;
+    acc.wordbook = list;
+    store.accounts = accounts;
+  }
+  function isSaved(word) {
+    const w = String(word || '').toLowerCase();
+    return myWordbook().some(item => item.word.toLowerCase() === w);
+  }
+  function addToWordbook(word, phonetic) {
+    if (!state.currentUser) { flashAuthNeedLogin(); return false; }
+    const w = String(word || '').trim();
+    if (!w) return false;
+    const list = myWordbook();
+    if (list.some(i => i.word.toLowerCase() === w.toLowerCase())) return true;
+    list.unshift({ word: w, phonetic: phonetic || '', addedAt: nowIso() });
+    saveWordbook(list);
+    return true;
+  }
+  function removeFromWordbook(word) {
+    if (!state.currentUser) return;
+    const list = myWordbook().filter(i => i.word.toLowerCase() !== String(word).toLowerCase());
+    saveWordbook(list);
+  }
+  function fmtDate(iso) {
+    try {
+      const d = new Date(iso);
+      return d.toLocaleString(state.lang === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    } catch { return iso; }
+  }
+  function flashAuthNeedLogin() {
+    const note = document.createElement('span');
+    note.className = 'speak-fail';
+    note.textContent = t('authNeedLogin');
+    const box = $('#translationBox');
+    if (box) { box.hidden = false; box.innerHTML = ''; box.appendChild(note); }
+    openAuth('login');
+  }
+
+  function openAuth(mode) {
+    state.authMode = mode || 'login';
+    syncAuthForm();
+    els.authError.hidden = true;
+    els.authDialog.showModal();
+  }
+  function syncAuthForm() {
+    const isReg = state.authMode === 'register';
+    els.authTabLogin.setAttribute('aria-pressed', String(!isReg));
+    els.authTabRegister.setAttribute('aria-pressed', String(isReg));
+    els.authTitle.textContent = isReg ? t('authTabRegister') : t('authTabLogin');
+    els.authSubmit.textContent = isReg ? t('authSubmitRegister') : t('authSubmitLogin');
+    els.authHint.textContent = t('authHint');
+    els.authUser.value = ''; els.authPass.value = '';
+    els.authError.hidden = true;
+  }
+  function showAuthError(msg) { els.authError.textContent = msg; els.authError.hidden = false; }
+
+  async function handleAuthSubmit(e) {
+    e.preventDefault();
+    const user = els.authUser.value;
+    const pass = els.authPass.value;
+    if (!user.trim()) return showAuthError(t('errUserEmpty'));
+    if (!pass) return showAuthError(t('errPassEmpty'));
+    if (user.trim().length < 3) return showAuthError(t('errUserShort'));
+    if (pass.length < 4) return showAuthError(t('errPassShort'));
+
+    const accounts = store.accounts;
+    const key = normalizeUser(user);
+    const existing = accounts[key];
+    const hash = await hashPassword(key, pass);
+
+    if (state.authMode === 'register') {
+      if (existing) return showAuthError(t('errUserTaken'));
+      accounts[key] = { user: key, display: user.trim(), passHash: hash, wordbook: [] };
+      store.accounts = accounts;
+      store.session = { user: key, display: user.trim(), ts: nowIso() };
+      state.currentUser = key;
+      els.authDialog.close();
+      refreshAuthUI();
+      if (state.currentWord) VIEW.renderSaveButtonState();
+      return;
+    }
+
+    if (!existing) return showAuthError(t('errNoUser'));
+    if (existing.passHash !== hash) return showAuthError(t('errWrongPass'));
+    store.session = { user: key, display: existing.display || key, ts: nowIso() };
+    state.currentUser = key;
+    els.authDialog.close();
+    refreshAuthUI();
+    if (state.currentWord) VIEW.renderSaveButtonState();
+  }
+
+  function logout() {
+    state.currentUser = null;
+    store.session = null;
+    refreshAuthUI();
+    closeWordbook();
+    if (state.currentWord) VIEW.renderSaveButtonState();
+  }
+
+  function refreshAuthUI() {
+    if (state.currentUser) {
+      const acc = getAccount(state.currentUser);
+      const name = (acc && acc.display) || state.currentUser;
+      els.authBtn.textContent = t('logout');
+      els.authBtn.title = t('welcome').replace('{name}', escapeHtml(name));
+    } else {
+      els.authBtn.textContent = t('login');
+      els.authBtn.title = t('login');
+    }
+  }
+
+  function openWordbook() {
+    if (!state.currentUser) { openAuth('login'); return; }
+    renderWordbook();
+    els.wordbookDialog.showModal();
+  }
+  function closeWordbook() { els.wordbookDialog.close(); }
+
+  function renderWordbook() {
+    if (!state.currentUser) {
+      els.wordbookTitle.textContent = t('wordbook');
+      els.wbExport.hidden = true;
+      els.wordbookBody.innerHTML = `<p class="wb-empty">${escapeHtml(t('wbNeedLogin'))}</p>`;
+      return;
+    }
+    const list = myWordbook();
+    els.wordbookTitle.textContent = `${t('wordbook')} · ${t('wbCount').replace('{n}', list.length)}`;
+    els.wbExport.hidden = list.length === 0;
+    if (!list.length) {
+      els.wordbookBody.innerHTML = `<p class="wb-empty">${escapeHtml(t('wbEmpty'))}</p>`;
+      return;
+    }
+    els.wordbookBody.innerHTML = `<ul class="wb-list">${list.map(item => `
+      <li class="wb-item" data-word="${escapeHtml(item.word)}">
+        <div class="wb-main">
+          <button class="wb-word" data-word="${escapeHtml(item.word)}">${escapeHtml(item.word)}</button>
+          ${item.phonetic ? `<span class="wb-phonetic">${escapeHtml(item.phonetic)}</span>` : ''}
+          <span class="wb-date">${escapeHtml(t('addedAt').replace('{date}', fmtDate(item.addedAt)))}</span>
+        </div>
+        <button type="button" class="wb-remove" data-remove="${escapeHtml(item.word)}" aria-label="${escapeHtml(t('remove'))}">${escapeHtml(t('remove'))}</button>
+      </li>`).join('')}</ul>`;
+
+    $$('.wb-word', els.wordbookBody).forEach(btn => {
+      btn.addEventListener('click', () => { closeWordbook(); search(btn.dataset.word); });
+    });
+    $$('.wb-remove', els.wordbookBody).forEach(btn => {
+      btn.addEventListener('click', () => {
+        removeFromWordbook(btn.dataset.remove);
+        renderWordbook();
+        if (state.currentWord) VIEW.renderSaveButtonState();
+      });
+    });
+  }
+
+  function exportWordbook() {
+    const list = myWordbook();
+    if (!list.length) return;
+    const header = state.lang === 'zh' ? '单词,音标,加入时间' : 'Word,Phonetic,Added';
+    const rows = list.map(i => [i.word, i.phonetic || '', fmtDate(i.addedAt)].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+    const csv = '﻿' + header + '\n' + rows.join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `wordbook-${state.lang}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  /* ================= 主题 / 语言 ================= */
+  function applyTheme() {
+    const theme = store.theme;
+    if (theme === 'light' || theme === 'dark') els.html.setAttribute('data-theme', theme);
+    else els.html.removeAttribute('data-theme');
+  }
+  function toggleTheme() {
+    const isDark = els.html.getAttribute('data-theme') === 'dark' ||
+      (!els.html.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    store.theme = isDark ? 'light' : 'dark';
+    applyTheme();
+  }
+
+  function applyLang() {
+    state.lang = store.lang;
+    document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+    els.langZh.setAttribute('aria-pressed', state.lang === 'zh');
+    els.langEn.setAttribute('aria-pressed', state.lang === 'en');
+    els.heroTitle.textContent = t('heroTitle');
+    els.heroSub.textContent = t('heroSub');
+    els.input.placeholder = t('searchPlaceholder');
+    els.historyLabel.textContent = t('historyLabel');
+    els.clearHistory.textContent = t('clearHistory');
+    $('#emptyTitle').textContent = t('emptyTitle');
+    $('#emptyText').textContent = t('emptyText');
+    els.footerText.textContent = t('footerText');
+    els.footerAbout.textContent = t('aboutLink');
+    els.aboutTitle.textContent = t('aboutTitle');
+    els.aboutBody.innerHTML = t('aboutBody');
+    renderQuick();
+    renderHistory();
+    refreshAuthUI();
+    if (state.currentWord) VIEW.renderResult(state.currentWord, state.lastData);
+  }
+
+  function renderHistory() {
+    const h = store.history;
+    if (!h.length) { els.historyWrap.hidden = true; return; }
+    els.historyWrap.hidden = false;
+    els.historyChips.innerHTML = h.map(w =>
+      `<button class="chip" data-word="${escapeHtml(w)}">${escapeHtml(w)}</button>`).join('');
+  }
+  function pushHistory(word) {
+    const h = store.history.filter(w => w.toLowerCase() !== word.toLowerCase());
+    h.unshift(word);
+    store.history = h;
+    renderHistory();
+  }
+  function renderQuick() {
+    els.quickChips.innerHTML = t('quickWords').map(w =>
+      `<button class="chip" data-word="${escapeHtml(w)}">${escapeHtml(w)}</button>`).join('');
+  }
+
+  /* ---------- 搜索主流程 ---------- */
+  async function search(raw) {
+    const word = (raw || '').trim();
+    if (!word) return;
+    els.input.value = word;
+    els.clearBtn.hidden = false;
+    state.suppressSuggest = true;
+    els.hero.classList.add('compact');
+    VIEW.hideSuggestions();
+    const reqId = ++state.reqId;
+    VIEW.renderLoading();
+    const data = await DATA.fetchDictionary(word);
+    if (reqId !== state.reqId) return;
+    if (data) {
+      pushHistory(data.word || word);
+      VIEW.renderResult(data.word || word, data);
+    } else {
+      const sug = await DATA.fetchSuggestions(word, state.lang);
+      if (reqId !== state.reqId) return;
+      state.suggestions = sug;
+      VIEW.renderNotFound(word);
+    }
+  }
+
+  const onInput = debounce(async () => {
+    if (state.suppressSuggest) return;
+    const q = els.input.value.trim();
+    els.clearBtn.hidden = !q;
+    if (!q) { VIEW.hideSuggestions(); return; }
+    const list = await DATA.fetchSuggestions(q, state.lang);
+    if (!state.suppressSuggest && els.input.value.trim() === q) VIEW.renderSuggestions(list);
+  }, 220);
+
+  function onKeydown(e) {
+    const open = !els.suggestions.hidden && state.suggestions.length;
+    if (e.key === 'ArrowDown' && open) {
+      e.preventDefault();
+      VIEW.setActive(state.activeIndex < 0 ? 0 : Math.min(state.activeIndex + 1, state.suggestions.length - 1));
+    } else if (e.key === 'ArrowUp' && open) {
+      e.preventDefault();
+      VIEW.setActive(state.activeIndex <= 0 ? state.suggestions.length - 1 : state.activeIndex - 1);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (open && state.activeIndex >= 0) search(state.suggestions[state.activeIndex].word);
+      else search(els.input.value);
+    } else if (e.key === 'Escape') { VIEW.hideSuggestions(); }
+  }
+
+  /* ---------- 全局桥（供视图层访问主状态与方法） ---------- */
+  window.LX = {
+    state, store, els, t, escapeHtml, DATA,
+    search, flashAuthNeedLogin, isSaved, addToWordbook, removeFromWordbook,
+    renderSaveButtonState: () => VIEW.renderSaveButtonState()
+  };
+
+  /* ---------- 事件绑定 ---------- */
+  function bind() {
+    els.input.addEventListener('input', () => { state.suppressSuggest = false; onInput(); });
+    els.input.addEventListener('keydown', onKeydown);
+    els.input.addEventListener('focus', () => { if (els.input.value.trim()) onInput(); });
+    els.clearBtn.addEventListener('click', () => {
+      els.input.value = ''; els.clearBtn.hidden = true; VIEW.hideSuggestions(); els.input.focus();
+    });
+    els.suggestions.addEventListener('mousedown', (e) => {
+      const li = e.target.closest('li[data-word]');
+      if (li) { e.preventDefault(); search(li.dataset.word); }
+    });
+    document.addEventListener('click', (e) => { if (!e.target.closest('.search-wrap')) VIEW.hideSuggestions(); });
+
+    els.langZh.addEventListener('click', () => { store.lang = 'zh'; applyLang(); });
+    els.langEn.addEventListener('click', () => { store.lang = 'en'; applyLang(); });
+    els.themeToggle.addEventListener('click', toggleTheme);
+
+    els.aboutBtn.addEventListener('click', () => els.dialog.showModal());
+    els.footerAbout.addEventListener('click', (e) => { e.preventDefault(); els.dialog.showModal(); });
+    els.aboutClose.addEventListener('click', () => els.dialog.close());
+    els.dialog.addEventListener('click', (e) => { if (e.target === els.dialog) els.dialog.close(); });
+
+    els.clearHistory.addEventListener('click', () => { store.history = []; renderHistory(); });
+
+    els.authBtn.addEventListener('click', () => {
+      if (state.currentUser) logout(); else openAuth('login');
+    });
+    els.authClose.addEventListener('click', () => els.authDialog.close());
+    els.authDialog.addEventListener('click', (e) => { if (e.target === els.authDialog) els.authDialog.close(); });
+    els.authTabLogin.addEventListener('click', () => { state.authMode = 'login'; syncAuthForm(); });
+    els.authTabRegister.addEventListener('click', () => { state.authMode = 'register'; syncAuthForm(); });
+    els.authForm.addEventListener('submit', handleAuthSubmit);
+
+    els.wordbookBtn.addEventListener('click', openWordbook);
+    els.wordbookClose.addEventListener('click', closeWordbook);
+    els.wordbookDialog.addEventListener('click', (e) => { if (e.target === els.wordbookDialog) closeWordbook(); });
+    els.wbExport.addEventListener('click', exportWordbook);
+
+    document.addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip[data-word]');
+      if (chip && !chip.closest('#result')) search(chip.dataset.word);
+    });
+
+    els.brandLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      els.input.value = ''; els.clearBtn.hidden = true;
+      els.result.hidden = true; els.status.hidden = true; els.empty.hidden = false;
+      els.hero.classList.remove('compact');
+      state.suppressSuggest = false; VIEW.hideSuggestions();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  /* ---------- 初始化 ---------- */
+  applyTheme();
+  applyLang();
+  bind();
+})();
