@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Lexi · 英语词典 / English Dictionary</title>
-  <meta name="description" content="简洁苹果风的在线英语词典：音标、释义、例句、同义词、反义词与相似词建议，支持中英文界面切换，可部署到 GitHub Pages。" />
+  <meta name="description" content="简洁苹果风的在线英语词典：音标、释义、例句、同义词、反义词与相似词建议，支持中英文界面切换、生词本，可部署到 GitHub Pages。" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230071e3'/%3E%3Ctext x='32' y='44' font-family='-apple-system,Segoe UI,Arial' font-size='36' font-weight='700' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
@@ -21,6 +21,9 @@
           <button type="button" class="seg-btn" data-lang="zh" id="langZh">中文</button>
           <button type="button" class="seg-btn" data-lang="en" id="langEn">EN</button>
         </div>
+        <button type="button" class="icon-btn" id="wordbookBtn" aria-label="Wordbook" title="Wordbook">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+        </button>
         <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5 5l1.6 1.6M17.4 17.4 19 19M19 5l-1.6 1.6M6.6 17.4 5 19"/></svg>
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
@@ -28,6 +31,7 @@
         <button type="button" class="icon-btn" id="aboutBtn" aria-label="About" title="About">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.6" r="0.6" fill="currentColor"/></svg>
         </button>
+        <button type="button" class="btn-ghost nav-auth-btn" id="authBtn">登录</button>
       </div>
     </div>
   </header>
@@ -93,6 +97,49 @@
       <a href="#" id="footerAbout">关于与数据说明</a>
     </p>
   </footer>
+
+  <!-- ===== 登录 / 注册弹窗 ===== -->
+  <dialog class="modal" id="authDialog">
+    <div class="modal-card">
+      <button class="modal-close" id="authClose" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <h2 id="authTitle">登录 / 注册</h2>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="seg-btn auth-tab" id="authTabLogin" aria-pressed="true">登录</button>
+        <button type="button" class="seg-btn auth-tab" id="authTabRegister" aria-pressed="false">注册</button>
+      </div>
+      <form id="authForm" novalidate>
+        <label class="field">
+          <span class="field-label" id="userLabel">账号</span>
+          <input type="text" id="authUser" autocomplete="username" required maxlength="32" />
+        </label>
+        <label class="field">
+          <span class="field-label" id="passLabel">密码</span>
+          <input type="password" id="authPass" autocomplete="current-password" required maxlength="64" />
+        </label>
+        <p class="auth-error" id="authError" hidden></p>
+        <button type="submit" class="btn-primary btn-block" id="authSubmit">登录</button>
+        <p class="auth-hint" id="authHint"></p>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- ===== 生词本弹窗 ===== -->
+  <dialog class="modal" id="wordbookDialog">
+    <div class="modal-card">
+      <button class="modal-close" id="wordbookClose" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="wb-head">
+        <h2 id="wordbookTitle">生词本</h2>
+        <div class="wb-actions">
+          <button type="button" class="btn-ghost" id="wbExport" hidden>导出</button>
+        </div>
+      </div>
+      <div id="wordbookBody"></div>
+    </div>
+  </dialog>
 
   <!-- ===== 关于弹窗 ===== -->
   <dialog class="modal" id="aboutDialog">
